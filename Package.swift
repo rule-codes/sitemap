@@ -12,8 +12,14 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Sitemap", targets: ["Sitemap"]),
-        .library(name: "Sitemap Language Alternates", targets: ["Sitemap Language Alternates"]),
+        .library(name: "Sitemaps Sitemap", targets: ["Sitemaps Sitemap"]),
+        .library(name: "Sitemaps Sitemap Language Alternates", targets: ["Sitemaps Sitemap Language Alternates"]),
+    ],
+    traits: [
+        .trait(
+            name: "BCP47",
+            description: "Sitemaps Sitemap Language Alternates: a page's versions in other languages, by BCP 47 tag"
+        )
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
@@ -23,7 +29,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Sitemap",
+            name: "Sitemaps Sitemap",
             dependencies: [
                 .product(name: "W3C XML", package: "w3c-xml"),
                 .product(name: "ISO 8601", package: "iso-8601"),
@@ -31,22 +37,22 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Sitemap Language Alternates",
+            name: "Sitemaps Sitemap Language Alternates",
             dependencies: [
-                .target(name: "Sitemap"),
+                .target(name: "Sitemaps Sitemap"),
                 .product(name: "BCP 47", package: "ietf-bcp-47"),
             ]
         ),
         .testTarget(
-            name: "Sitemap Tests",
+            name: "Sitemaps Sitemap Tests",
             dependencies: [
-                .target(name: "Sitemap")
+                .target(name: "Sitemaps Sitemap")
             ]
         ),
         .testTarget(
-            name: "Sitemap Language Alternates Tests",
+            name: "Sitemaps Sitemap Language Alternates Tests",
             dependencies: [
-                .target(name: "Sitemap Language Alternates")
+                .target(name: "Sitemaps Sitemap Language Alternates")
             ]
         ),
     ],
