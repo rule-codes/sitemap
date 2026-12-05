@@ -27,7 +27,7 @@
             func `alternates read back from the written set`() throws {
                 let nl = try Sitemaps.Sitemap.Location("https://example.com/nl/")
                 let en = try Sitemaps.Sitemap.Location("https://example.com/en-GB/")
-                let tag = try BCP47.Tag("en-GB")
+                let tag = try IETF.BCP.`47`.Tag("en-GB")
                 let set = try Sitemaps.Sitemap.URLSet { Sitemaps.Sitemap.URL(nl, alternates: [.nl: nl, tag: en], default: en) }
                 let read = try Sitemaps.Sitemap.URLSet(parsing: set.bytes)
                 #expect(read == set)

@@ -33,7 +33,7 @@
             guard let hreflang = `extension`.element.attribute("hreflang") else { throw .missing("hreflang") }
             guard let href = `extension`.element.attribute("href") else { throw .missing("href") }
             let language: Language
-            do throws(BCP47.Error) {
+            do throws(IETF.BCP.`47`.Error) {
                 language = try Language(hreflang)
             } catch {
                 throw .language(error)

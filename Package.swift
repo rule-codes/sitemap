@@ -33,14 +33,14 @@ let package = Package(
             dependencies: [
                 .product(name: "W3C XML", package: "w3c-xml"),
                 .product(name: "ISO 8601", package: "iso-8601"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
         .target(
             name: "Sitemaps Sitemap Language Alternates",
             dependencies: [
                 .target(name: "Sitemaps Sitemap"),
-                .product(name: "BCP 47", package: "ietf-bcp-47"),
+                .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
             ]
         ),
         .testTarget(
