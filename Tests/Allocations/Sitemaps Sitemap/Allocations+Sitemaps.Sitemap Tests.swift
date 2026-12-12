@@ -15,14 +15,14 @@
 
         @Test
         func `Sitemaps.Sitemap.URLSet.init(parsing:) by hand`() {
-            Self.record("Sitemaps.Sitemap.URLSet.init(parsing:)", expected: 0) {
+            Self.record("Sitemaps.Sitemap.URLSet.init(parsing:)", expected: 1085) {
                 Benchmark.consume(try? Sitemaps.Sitemap.URLSet(parsing: Self.urlset))
             }
         }
 
         @Test
         func `Sitemaps.Sitemap.Index.init(parsing:) by hand`() {
-            Self.record("Sitemaps.Sitemap.Index.init(parsing:)", expected: 0) {
+            Self.record("Sitemaps.Sitemap.Index.init(parsing:)", expected: 1093) {
                 Benchmark.consume(try? Sitemaps.Sitemap.Index(parsing: Self.index))
             }
         }
