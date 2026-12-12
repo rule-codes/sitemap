@@ -18,27 +18,42 @@ extension Sitemaps.Sitemap.Priority {
     public static let maximumScale = 18
 
     public init(_ text: some StringProtocol) throws(Error) {
-        let invalid = Error.decimal(String(text))
-        var bytes = Array(text.utf8)[...]
+        let bytes = text.utf8
+        var index = bytes.startIndex
         var negative = false
-        if bytes.first == UInt8(ascii: "+") || bytes.first == UInt8(ascii: "-") {
-            negative = bytes.first == UInt8(ascii: "-")
-            bytes = bytes.dropFirst()
+        if index < bytes.endIndex, bytes[index] == UInt8(ascii: "+") || bytes[index] == UInt8(ascii: "-") {
+            negative = bytes[index] == UInt8(ascii: "-")
+            index = bytes.index(after: index)
         }
-        let integerDigits = bytes.prefix(while: Self.isDigit)
-        bytes = bytes.dropFirst(integerDigits.count)
-        var fractionDigits = bytes[bytes.endIndex...]
-        if bytes.first == UInt8(ascii: ".") {
-            bytes = bytes.dropFirst()
-            fractionDigits = bytes.prefix(while: Self.isDigit)
-            bytes = bytes.dropFirst(fractionDigits.count)
+        let integerStart = index
+        while index < bytes.endIndex, Self.isDigit(bytes[index]) {
+            index = bytes.index(after: index)
         }
-        guard bytes.isEmpty, !(integerDigits.isEmpty && fractionDigits.isEmpty) else { throw invalid }
+        let integerDigits = bytes[integerStart..<index]
+        var fractionDigits = bytes[index..<index]
+        var fractionEnd = index
+        if index < bytes.endIndex, bytes[index] == UInt8(ascii: ".") {
+            index = bytes.index(after: index)
+            let fractionStart = index
+            var significantEnd = index
+            while index < bytes.endIndex, Self.isDigit(bytes[index]) {
+                let digit = bytes[index]
+                index = bytes.index(after: index)
+                if digit != UInt8(ascii: "0") {
+                    significantEnd = index
+                }
+            }
+            fractionDigits = bytes[fractionStart..<index]
+            fractionEnd = significantEnd
+        }
+        guard index == bytes.endIndex, !(integerDigits.isEmpty && fractionDigits.isEmpty) else {
+            throw .decimal(String(text))
+        }
         try self.init(
             negative: negative,
-            integer: Array(integerDigits.drop(while: { $0 == UInt8(ascii: "0") })),
-            fraction: Array(fractionDigits.reversed().drop(while: { $0 == UInt8(ascii: "0") }).reversed()),
-            text: String(text)
+            integer: integerDigits.drop(while: { $0 == UInt8(ascii: "0") }),
+            fraction: fractionDigits[fractionDigits.startIndex..<fractionEnd],
+            text: text
         )
     }
 
@@ -61,11 +76,18 @@ extension Sitemaps.Sitemap.Priority {
         try self.init("0." + String(decoding: zeros + digits, as: UTF8.self))
     }
 
-    private init(negative: Bool, integer: [UInt8], fraction: [UInt8], text: String) throws(Error) {
-        guard fraction.count <= Self.maximumScale else { throw .scale(text) }
+    private init(
+        negative: Bool,
+        integer: some Swift::Collection<UInt8>,
+        fraction: some Swift::Collection<UInt8>,
+        text: some StringProtocol
+    ) throws(Error) {
+        guard fraction.count <= Self.maximumScale else { throw .scale(String(text)) }
         let isZero = integer.isEmpty && fraction.isEmpty
-        guard !negative || isZero else { throw .range(text) }
-        guard integer.isEmpty || (integer == [UInt8(ascii: "1")] && fraction.isEmpty) else { throw .range(text) }
+        guard !negative || isZero else { throw .range(String(text)) }
+        guard integer.isEmpty || (integer.count == 1 && integer.first == UInt8(ascii: "1") && fraction.isEmpty) else {
+            throw .range(String(text))
+        }
         var significand = integer.isEmpty ? 0 : 1
         for digit in fraction {
             significand = significand * 10 + Int(digit - UInt8(ascii: "0"))
