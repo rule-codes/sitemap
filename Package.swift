@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "sitemaps-org-sitemap",
+    name: "sitemap",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -12,13 +12,13 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Sitemaps Sitemap", targets: ["Sitemaps Sitemap"]),
-        .library(name: "Sitemaps Sitemap Language Alternates", targets: ["Sitemaps Sitemap Language Alternates"]),
+        .library(name: "Sitemap", targets: ["Sitemap"]),
+        .library(name: "Sitemap Language Alternates", targets: ["Sitemap Language Alternates"]),
     ],
     traits: [
         .trait(
             name: "BCP47",
-            description: "Sitemaps Sitemap Language Alternates: a page's versions in other languages, by BCP 47 tag"
+            description: "Sitemap Language Alternates: a page's versions in other languages, by BCP 47 tag"
         )
     ],
     dependencies: [
@@ -29,7 +29,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Sitemaps Sitemap",
+            name: "Sitemap",
             dependencies: [
                 .product(name: "W3C XML", package: "w3c-xml"),
                 .product(name: "ISO 8601", package: "iso-8601"),
@@ -37,22 +37,23 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Sitemaps Sitemap Language Alternates",
+            name: "Sitemap Language Alternates",
             dependencies: [
-                .target(name: "Sitemaps Sitemap"),
+                .target(name: "Sitemap"),
+                .product(name: "W3C XML", package: "w3c-xml"),
                 .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
             ]
         ),
         .testTarget(
-            name: "Sitemaps Sitemap Tests",
+            name: "Sitemap Tests",
             dependencies: [
-                .target(name: "Sitemaps Sitemap")
+                .target(name: "Sitemap")
             ]
         ),
         .testTarget(
-            name: "Sitemaps Sitemap Language Alternates Tests",
+            name: "Sitemap Language Alternates Tests",
             dependencies: [
-                .target(name: "Sitemaps Sitemap Language Alternates")
+                .target(name: "Sitemap Language Alternates")
             ]
         ),
     ],

@@ -2,5 +2,5 @@ version: 1
 builder:
   configs:
   - documentation_targets:
-    - Sitemaps Sitemap
-    - Sitemaps Sitemap Language Alternates
+    - Sitemap
+    - Sitemap Language Alternates
