@@ -5,9 +5,6 @@ extension Sitemaps {
     public enum Sitemap {}
 }
 
-@available(*, deprecated, renamed: "Sitemaps.Sitemap")
-public typealias Sitemap = Sitemaps.Sitemap
-
 extension Sitemaps.Sitemap {
 
     public static let namespace = W3C.XML.Namespace(uri: "http://www.sitemaps.org/schemas/sitemap/0.9")
