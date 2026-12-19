@@ -28,6 +28,6 @@ extension Sitemap {
 extension Sitemap.Extension {
 
     public var namespace: W3C.XML.Namespace {
-        element.namespaces.first { $0.prefix == element.name.prefix } ?? W3C.XML.Namespace(prefix: element.name.prefix, uri: "")
+        element.namespaces.first { $0.prefix == element.name.prefix } ?? W3C.XML.Namespace(prefix: element.name.prefix, uri: nil)
     }
 }

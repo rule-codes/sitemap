@@ -27,7 +27,7 @@ extension Sitemap.Reader {
         return (document.root, scope)
     }
 
-    static func namespace(of name: W3C.XML.Name, in scope: Sitemap.Scope) throws(Sitemap.Parse.Error) -> String? {
+    static func namespace(of name: W3C.XML.Name, in scope: Sitemap.Scope) throws(Sitemap.Parse.Error) -> IETF.RFC.`3987`.IRI.Reference? {
         if let prefix = name.prefix, scope.bindings[prefix] == nil {
             throw .undeclared(prefix)
         }
@@ -72,8 +72,8 @@ extension Sitemap.Reader {
     static func `extension`(_ element: W3C.XML.Element, in scope: Sitemap.Scope) throws(Sitemap.Parse.Error) -> Sitemap.Extension {
         var element = element
         for prefix in Sitemap.Scope.free(in: element).sorted() {
-            guard let uri = scope.bindings[prefix] else { continue }
-            element.namespaces.append(W3C.XML.Namespace(prefix: prefix.isEmpty ? nil : prefix, uri: uri))
+            guard let namespace = scope.bindings[prefix] else { continue }
+            element.namespaces.append(W3C.XML.Namespace(prefix: prefix.isEmpty ? nil : prefix, uri: namespace.uri))
         }
         do throws(Sitemap.Extension.Error) {
             return try Sitemap.Extension(element)

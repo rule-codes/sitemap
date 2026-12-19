@@ -4,10 +4,10 @@ extension Sitemap {
 
     struct Scope {
 
-        var bindings: [String: String]
+        var bindings: [String: W3C.XML.Namespace]
 
         init() {
-            self.bindings = ["xml": W3C.XML.Namespace.xml.uri]
+            self.bindings = ["xml": .xml]
         }
     }
 }
@@ -19,14 +19,13 @@ extension Sitemap.Scope {
     func entering(_ element: W3C.XML.Element) -> Self {
         var scope = self
         for namespace in element.namespaces {
-            scope.bindings[Self.key(namespace.prefix)] = namespace.uri
+            scope.bindings[Self.key(namespace.prefix)] = namespace
         }
         return scope
     }
 
-    func namespace(of name: W3C.XML.Name) -> String? {
-        guard let uri = bindings[Self.key(name.prefix)], !uri.isEmpty else { return nil }
-        return uri
+    func namespace(of name: W3C.XML.Name) -> IETF.RFC.`3987`.IRI.Reference? {
+        bindings[Self.key(name.prefix)]?.uri
     }
 
     static func free(in element: W3C.XML.Element, declared outer: Set<String> = ["xml"]) -> Set<String> {

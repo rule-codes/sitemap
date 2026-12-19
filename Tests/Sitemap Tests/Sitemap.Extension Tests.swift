@@ -37,7 +37,7 @@ extension `Sitemap.Extension Tests` {
                 _ = try Sitemap.Extension(W3C.XML.Element(name: "note"))
             }
             #expect(throws: Sitemap.Extension.Error.unqualified(W3C.XML.Name("note"))) {
-                _ = try Sitemap.Extension(W3C.XML.Element(name: "note", namespaces: [W3C.XML.Namespace(uri: "")]))
+                _ = try Sitemap.Extension(W3C.XML.Element(name: "note", namespaces: [W3C.XML.Namespace(uri: nil)]))
             }
         }
 
