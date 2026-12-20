@@ -12,12 +12,17 @@ extension Sitemap.Writer {
 
     mutating func element(_ extension: Sitemap.Extension) -> W3C.XML.Element {
         var element = `extension`.element
+        var bound: [String: W3C.XML.Namespace] = [:]
+        for namespace in namespaces {
+            if let prefix = namespace.prefix, bound[prefix] == nil { bound[prefix] = namespace }
+        }
         element.namespaces = element.namespaces.filter { namespace in
             guard let prefix = namespace.prefix else { return true }
-            if let bound = namespaces.first(where: { $0.prefix == prefix }) {
-                return bound.uri != namespace.uri
+            if let existing = bound[prefix] {
+                return existing.uri != namespace.uri
             }
             namespaces.append(namespace)
+            bound[prefix] = namespace
             return false
         }
         return element
