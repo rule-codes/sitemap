@@ -29,6 +29,7 @@
 
         final class Site: Sendable {
             let pages: [String: String]
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let requested = Mutex<[String]>([])
 
             init(_ pages: [String: String]) { self.pages = pages }
