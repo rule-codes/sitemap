@@ -2,7 +2,7 @@ public import ISO_8601
 
 extension Sitemap.Datetime {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case form(String)
 
@@ -13,3 +13,5 @@ extension Sitemap.Datetime {
         case offset(ISO.`8601`.Timezone.Offset.Error)
     }
 }
+
+extension Sitemap.Datetime.Error: Swift.Hashable {}

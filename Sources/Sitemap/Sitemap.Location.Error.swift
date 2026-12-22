@@ -2,7 +2,7 @@ public import IETF_RFC_3986
 
 extension Sitemap.Location {
 
-    public enum Error: Swift::Error, Sendable, Hashable {
+    public enum Error: Swift::Error, Hashable {
 
         case uri(IETF.RFC.`3986`.Error)
 

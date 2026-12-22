@@ -24,6 +24,12 @@ extension `Sitemap.Extension Tests` {
         }
 
         @Test
+        func `an element with the xml prefix needs no declaration and is in the XML namespace`() throws {
+            let item = try Sitemap.Extension(W3C.XML.Element(name: "xml:note"))
+            #expect(item.namespace == .xml)
+        }
+
+        @Test
         func `an element using an undeclared prefix is refused`() {
             let element = W3C.XML.Element(name: W3C.XML.Name(local: "image", prefix: "image"))
             #expect(throws: Sitemap.Extension.Error.undeclared("image")) {

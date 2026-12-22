@@ -12,10 +12,6 @@ extension Sitemap {
             guard Sitemap.Limit.location.contains(length) else { throw .length(length) }
             self.uri = uri
         }
-
-        package init(unchecked uri: IETF.RFC.`3986`.URI) {
-            self.uri = uri
-        }
     }
 }
 

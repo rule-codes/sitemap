@@ -2,7 +2,7 @@ public import W3C_XML
 
 extension Sitemap.Extension {
 
-    public enum Error: Swift::Error, Sendable, Hashable {
+    public enum Error: Swift::Error, Hashable {
 
         case undeclared(String?)
 

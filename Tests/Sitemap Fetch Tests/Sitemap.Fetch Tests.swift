@@ -84,6 +84,14 @@
             }
 
             @Test
+            func `a response without content is an empty body`() async throws {
+                let client = HTTP.Client.answered { _ in Response(status: 200) }
+                await #expect(throws: Sitemap.Fetch.Error.self) {
+                    _ = try await Sitemap.Fetch(client: client).urls(of: origin)
+                }
+            }
+
+            @Test
             func `a failing child names its address`() async throws {
                 let site = Site([
                     "https://example.com/sitemap.xml": index("https://example.com/1.xml", "https://example.com/2.xml"),

@@ -2,7 +2,7 @@ public import W3C_XML
 
 extension Sitemap.Parse {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case xml(W3C.XML.Parse.Error)
 
@@ -29,3 +29,5 @@ extension Sitemap.Parse {
         case `extension`(Sitemap.Extension.Error)
     }
 }
+
+extension Sitemap.Parse.Error: Swift.Hashable {}

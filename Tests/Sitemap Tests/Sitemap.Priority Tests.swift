@@ -38,6 +38,7 @@ extension `Sitemap.Priority Tests` {
         func `a double is taken at its shortest decimal`() throws {
             #expect(try Sitemap.Priority(0.8).description == "0.8")
             #expect(try Sitemap.Priority(0.00001).description == "0.00001")
+            #expect(try Sitemap.Priority(1.5e-7).description == "0.00000015")
             #expect(throws: Sitemap.Priority.Error.range("1.5")) {
                 _ = try Sitemap.Priority(1.5)
             }

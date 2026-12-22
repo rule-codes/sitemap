@@ -22,6 +22,48 @@ extension `Sitemap.Index Tests` {
         }
 
         @Test
+        func `a built index takes conditions, loops and its own extensions`() throws {
+            let first = Sitemap.Index.Entry(try Sitemap.Location("https://example.com/sitemap-1.xml"))
+            let second = Sitemap.Index.Entry(try Sitemap.Location("https://example.com/sitemap-2.xml"))
+            let note = try Sitemap.Extension(
+                W3C.XML.Element(name: "x:note", namespaces: [W3C.XML.Namespace(prefix: "x", uri: "urn:example:x")])
+            )
+            for flag in [true, false] {
+                let index = try Sitemap.Index(extensions: [note]) {
+                    if flag { first }
+                    if flag { first } else { second }
+                    for entry in [first, second] { entry }
+                    [second]
+                    if #available(macOS 27, *) { first }
+                }
+                let expected =
+                    flag ? [first, first, first, second, second, first] : [second, first, second, second, first]
+                #expect(index.entries == expected)
+                #expect(try Sitemap.Index(parsing: index.bytes) == index)
+                #expect(index.extensions == [note])
+            }
+        }
+
+        @Test
+        func `a builder with one part gives that part`() throws {
+            let entry = Sitemap.Index.Entry(try Sitemap.Location("https://example.com/sitemap.xml"))
+            let index = try Sitemap.Index { [entry] }
+            #expect(index.entries == [entry])
+        }
+
+        @Test
+        func `an entry whose location is only white space is refused`() {
+            #expect(throws: Sitemap.Parse.Error.self) {
+                _ = try Sitemap.Index(
+                    parsing: Array(
+                        #"<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>  </loc></sitemap></sitemapindex>"#
+                            .utf8
+                    )
+                )
+            }
+        }
+
+        @Test
         func `an index holds one to fifty thousand entries`() throws {
             #expect(throws: Sitemap.Limit.Error.entries(0)) {
                 _ = try Sitemap.Index([])
