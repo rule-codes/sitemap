@@ -11,18 +11,15 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/sitemap", branch: "main")`
 - `.product(name: "Sitemap", package: "sitemap")`
 - `.product(name: "Sitemap Language Alternates", package: "sitemap")`
-- `.product(name: "Sitemap Fetch", package: "sitemap")`
 
 ## Products
 
 - `Sitemap` (library)
 - `Sitemap Language Alternates` (library)
-- `Sitemap Fetch` (library)
 
 ## Traits
 
 - `BCP47`
-- `Fetch`
 
 ## Platforms
 
@@ -55,12 +52,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Sitemap.Priority.Error` (enum)
 - `Sitemap.URL` (struct)
 - `Sitemap.URLSet` (struct)
-
-### Sitemap_Fetch
-
-- `Sitemap.Fetch` (struct)
-- `Sitemap.Fetch.Error` (enum)
-- `Sitemap.Fetch.Error.Reason` (enum)
 
 ### Sitemap_Language_Alternates
 
