@@ -32,6 +32,25 @@ extension `Sitemap.Extension Tests` {
         }
 
         @Test
+        func `a prefix declared on a parent holds in its children and not beside it`() throws {
+            let inner = W3C.XML.Element(name: "a:inner", attributes: [W3C.XML.Attribute(name: "z:kind", value: "k")])
+            let declaring = W3C.XML.Element(
+                name: "a:outer",
+                content: [.element(inner)],
+                namespaces: [W3C.XML.Namespace(prefix: "a", uri: "urn:a"), W3C.XML.Namespace(prefix: "z", uri: "urn:z")]
+            )
+            #expect(try Sitemap.Extension(declaring).namespace.prefix == "a")
+            let beside = W3C.XML.Element(
+                name: "b:root",
+                content: [.element(declaring), .element(inner)],
+                namespaces: [W3C.XML.Namespace(prefix: "b", uri: "urn:b")]
+            )
+            #expect(throws: Sitemap.Extension.Error.undeclared("a")) {
+                _ = try Sitemap.Extension(beside)
+            }
+        }
+
+        @Test
         func `an element in no namespace is refused`() {
             #expect(throws: Sitemap.Extension.Error.undeclared(nil)) {
                 _ = try Sitemap.Extension(W3C.XML.Element(name: "note"))

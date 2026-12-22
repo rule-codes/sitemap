@@ -43,6 +43,11 @@ extension `Sitemap.Location Tests` {
         }
 
         @Test
+        func `every character that XML escapes counts as its escape`() {
+            #expect(Sitemap.escapedLength(of: "a&'\"<>") == "a&amp;&apos;&quot;&lt;&gt;".utf8.count)
+        }
+
+        @Test
         func `the escaped length must be at least 12 characters`() throws {
             #expect(throws: Sitemap.Location.Error.length(11)) {
                 _ = try Sitemap.Location("http://a.b/")

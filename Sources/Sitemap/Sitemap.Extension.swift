@@ -7,10 +7,16 @@ extension Sitemap {
         public let element: W3C.XML.Element
 
         public init(_ element: W3C.XML.Element) throws(Error) {
-            if let prefix = Sitemap.Scope.free(in: element).min() {
-                throw .undeclared(prefix.isEmpty ? nil : prefix)
+            var least: String?
+            Sitemap.Scope.undeclared(in: element) { prefix in
+                if least.map({ prefix < $0 }) ?? true { least = prefix }
             }
-            guard let uri = Sitemap.Scope().entering(element).namespace(of: element.name) else {
+            if let least {
+                throw .undeclared(least.isEmpty ? nil : least)
+            }
+            let key = Sitemap.Scope.key(element.name.prefix)
+            let declared = element.namespaces.last { Sitemap.Scope.key($0.prefix) == key }
+            guard let uri = (declared ?? .xml).uri else {
                 throw .unqualified(element.name)
             }
             guard uri != Sitemap.namespace.uri else { throw .sitemap(element.name) }
@@ -19,7 +25,10 @@ extension Sitemap {
 
         package init(unchecked element: W3C.XML.Element) {
             var element = element
-            element.namespaces.sort { Sitemap.Scope.key($0.prefix) < Sitemap.Scope.key($1.prefix) }
+            let namespaces = element.namespaces
+            if !zip(namespaces, namespaces.dropFirst()).allSatisfy({ !Sitemap.Scope.precedes($1, $0) }) {
+                element.namespaces.sort(by: Sitemap.Scope.precedes)
+            }
             self.element = element
         }
     }

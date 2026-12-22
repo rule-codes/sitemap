@@ -8,7 +8,7 @@ extension Sitemap {
 
         public init(_ uri: IETF.RFC.`3986`.URI) throws(Error) {
             guard !uri.isRelative else { throw .relative(uri) }
-            let length = Sitemap.escaped(uri.value).count
+            let length = Sitemap.escapedLength(of: uri.value)
             guard Sitemap.Limit.location.contains(length) else { throw .length(length) }
             self.uri = uri
         }

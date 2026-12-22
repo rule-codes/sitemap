@@ -28,23 +28,31 @@ extension Sitemap.Scope {
         bindings[Self.key(name.prefix)]?.uri
     }
 
-    static func free(in element: W3C.XML.Element, declared outer: Set<String> = ["xml"]) -> Set<String> {
-        var declared = outer
-        for namespace in element.namespaces {
-            declared.insert(key(namespace.prefix))
-        }
+    static func precedes(_ left: W3C.XML.Namespace, _ right: W3C.XML.Namespace) -> Bool {
+        key(left.prefix) < key(right.prefix)
+    }
+
+    static func free(in element: W3C.XML.Element) -> Set<String> {
         var free: Set<String> = []
-        if !declared.contains(key(element.name.prefix)) {
-            free.insert(key(element.name.prefix))
-        }
-        for attribute in element.attributes {
-            if let prefix = attribute.name.prefix, !declared.contains(prefix) {
-                free.insert(prefix)
-            }
-        }
-        for child in element.children {
-            free.formUnion(Self.free(in: child, declared: declared))
-        }
+        undeclared(in: element) { free.insert($0) }
         return free
+    }
+
+    static func undeclared(
+        in element: W3C.XML.Element,
+        _ body: (String) -> Void,
+        declared outer: (String) -> Bool = { $0 == "xml" }
+    ) {
+        func declared(_ prefix: String) -> Bool {
+            element.namespaces.contains { key($0.prefix) == prefix } || outer(prefix)
+        }
+        let name = key(element.name.prefix)
+        if !declared(name) { body(name) }
+        for attribute in element.attributes {
+            if let prefix = attribute.name.prefix, !declared(prefix) { body(prefix) }
+        }
+        for case .element(let child) in element.content {
+            undeclared(in: child, body, declared: declared)
+        }
     }
 }

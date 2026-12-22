@@ -15,9 +15,14 @@ extension Sitemap {
 
     static let declaration = W3C.XML.Declaration(version: .v1_0, encoding: "UTF-8")
 
-    static func escaped(_ text: String) -> [UInt8] {
-        guard !text.isEmpty else { return [] }
-        let encoded = W3C.XML.Element(name: "x", content: [.text(text)]).encode(options: options)
-        return Array(encoded.dropFirst(3).dropLast(4))
+    static func escapedLength(of text: String) -> Int {
+        text.utf8.reduce(0) { length, byte in
+            switch byte {
+            case UInt8(ascii: "&"): length + 5
+            case UInt8(ascii: "'"), UInt8(ascii: "\""): length + 6
+            case UInt8(ascii: "<"), UInt8(ascii: ">"): length + 4
+            default: length + 1
+            }
+        }
     }
 }
