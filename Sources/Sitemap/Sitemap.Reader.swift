@@ -11,7 +11,7 @@ extension Sitemap.Reader {
         guard bytes.count <= Sitemap.Limit.bytes else { throw .limit(.bytes(bytes.count)) }
         let document: W3C.XML.Document
         do throws(W3C.XML.Parse.Error) {
-            document = try W3C.XML.parse(bytes)
+            document = try W3C.XML.Document(bytes)
         } catch {
             throw .xml(error)
         }
