@@ -1,22 +1,22 @@
-public import ISO_8601
+public import ISO_8601_1
 
 extension Sitemap {
 
     public enum Datetime: Sendable, Hashable {
 
-        case date(ISO.`8601`.CalendarDate.Reduced)
+        case date(ISO.`8601`.`1`.CalendarDate.Reduced)
 
-        case time(ISO.`8601`.DateTime)
+        case time(ISO.`8601`.`1`.DateTime)
     }
 }
 
 extension Sitemap.Datetime {
 
-    public init(_ date: ISO.`8601`.CalendarDate) {
-        self = .date(ISO.`8601`.CalendarDate.Reduced(date))
+    public init(_ date: ISO.`8601`.`1`.CalendarDate) {
+        self = .date(ISO.`8601`.`1`.CalendarDate.Reduced(date))
     }
 
-    public init(_ time: ISO.`8601`.DateTime) {
+    public init(_ time: ISO.`8601`.`1`.DateTime) {
         self = .time(time)
     }
 }

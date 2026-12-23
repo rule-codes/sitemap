@@ -1,4 +1,4 @@
-public import ISO_8601
+public import ISO_8601_1
 
 extension Sitemap.Datetime {
 
@@ -6,11 +6,11 @@ extension Sitemap.Datetime {
 
         case form(String)
 
-        case date(ISO.`8601`.CalendarDate.Error)
+        case date(ISO.`8601`.`1`.CalendarDate.Error)
 
-        case time(ISO.`8601`.DateTime.Error)
+        case time(ISO.`8601`.`1`.DateTime.Error)
 
-        case offset(ISO.`8601`.Timezone.Offset.Error)
+        case offset(ISO.`8601`.`1`.Timezone.Offset.Error)
     }
 }
 

@@ -23,7 +23,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-bcp-47", branch: "main"),
     ],
@@ -32,7 +32,7 @@ let package = Package(
             name: "Sitemap",
             dependencies: [
                 .product(name: "W3C XML", package: "w3c-xml"),
-                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
