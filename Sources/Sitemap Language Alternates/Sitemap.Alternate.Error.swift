@@ -6,7 +6,7 @@
 
     extension Sitemap.Alternate {
 
-        public enum Error: Swift::Error, Sendable, Equatable {
+        public enum Error: Swift::Error, Hashable {
 
             case link(W3C.XML.Name)
 
