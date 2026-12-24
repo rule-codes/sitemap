@@ -14,6 +14,8 @@
 
             case language(IETF.BCP.`47`.Error)
 
+            case form(IETF.BCP.`47`.Tag)
+
             case location(Sitemap.Location.Error)
         }
     }

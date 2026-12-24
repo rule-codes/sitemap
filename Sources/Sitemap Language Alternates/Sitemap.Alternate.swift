@@ -32,12 +32,7 @@
             guard Self.isAlternate(`extension`) else { throw .link(`extension`.element.name) }
             guard let hreflang = `extension`.element.attribute("hreflang") else { throw .missing("hreflang") }
             guard let href = `extension`.element.attribute("href") else { throw .missing("href") }
-            let language: Language
-            do throws(IETF.BCP.`47`.Error) {
-                language = try Language(hreflang)
-            } catch {
-                throw .language(error)
-            }
+            let language = try Language(hreflang)
             do throws(Sitemap.Location.Error) {
                 self.init(language, try Sitemap.Location(href))
             } catch {

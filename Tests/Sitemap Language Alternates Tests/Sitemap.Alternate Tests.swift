@@ -51,6 +51,12 @@
                 #expect(url.extensions.last == note)
             }
 
+            @Test(arguments: ["en-USA", "en-UK", "en-Xxxx", "x-private", "i-klingon"])
+            func `a tag that names no language and region is refused`(_ text: String) throws {
+                let tag = try IETF.BCP.`47`.Tag(text)
+                #expect(throws: Sitemap.Alternate.Error.form(tag)) { try Sitemap.Alternate.Language(text) }
+            }
+
             @Test
             func `x-default is read without regard to case`() throws {
                 #expect(try Sitemap.Alternate.Language("X-Default") == .default)
@@ -79,7 +85,8 @@
                 #expect(throws: Sitemap.Alternate.Error.missing("hreflang")) {
                     _ = try link([W3C.XML.Attribute(name: "href", value: "https://example.com/")]).alternates
                 }
-                #expect(throws: Sitemap.Alternate.Error.language(.invalidSubtagOrder("en-USA"))) {
+                let extended = try IETF.BCP.`47`.Tag("en-USA")
+                #expect(throws: Sitemap.Alternate.Error.form(extended)) {
                     _ = try link([
                         W3C.XML.Attribute(name: "hreflang", value: "en-USA"),
                         W3C.XML.Attribute(name: "href", value: "https://example.com/"),

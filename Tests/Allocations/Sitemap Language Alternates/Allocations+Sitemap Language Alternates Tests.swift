@@ -12,7 +12,7 @@
                 do throws(IETF.BCP.`47`.Error) { Benchmark.consume(try IETF.BCP.`47`.Tag(tag)) } catch {}
             }
             Self.record("Sitemap.Alternate.Language.init(_:)", expected: parse) {
-                do throws(IETF.BCP.`47`.Error) {
+                do throws(Sitemap.Alternate.Error) {
                     Benchmark.consume(try Sitemap.Alternate.Language(tag))
                 } catch {}
             }
