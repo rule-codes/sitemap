@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import IETF_RFC_3986
     import Sitemap
     import Testing
 
@@ -24,6 +25,17 @@
         func `Sitemap.Index.init(parsing:) by hand`() {
             Self.record("Sitemap.Index.init(parsing:)", expected: 1093) {
                 do throws(Sitemap.Parse.Error) { Benchmark.consume(try Sitemap.Index(parsing: Self.index)) } catch {}
+            }
+        }
+
+        @Test
+        func `Sitemap.Location adds nothing to IETF.RFC.3986.URI`() {
+            let address = "https://example.com/"
+            let parse = Self.calls("IETF.RFC.3986.URI.init(_:)") {
+                do throws(IETF.RFC.`3986`.Error) { Benchmark.consume(try IETF.RFC.`3986`.URI(address)) } catch {}
+            }
+            Self.record("Sitemap.Location.init(_: some StringProtocol)", expected: parse) {
+                do throws(Sitemap.Location.Error) { Benchmark.consume(try Sitemap.Location(address)) } catch {}
             }
         }
     }

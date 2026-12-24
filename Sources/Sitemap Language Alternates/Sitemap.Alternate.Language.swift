@@ -16,7 +16,8 @@
     extension Sitemap.Alternate.Language {
 
         public init(_ text: some StringProtocol) throws(IETF.BCP.`47`.Error) {
-            guard text.lowercased() != "x-default" else {
+            let lowercased = text.utf8.lazy.map { $0 >= 0x41 && $0 <= 0x5A ? $0 + 0x20 : $0 }
+            guard !lowercased.elementsEqual("x-default".utf8) else {
                 self = .default
                 return
             }

@@ -2,51 +2,48 @@ extension Sitemap.Datetime {
 
     struct Scanner {
 
-        let bytes: [UInt8]
-
-        var index: Int
+        var units: Substring.UTF8View
 
         init(_ text: some StringProtocol) {
-            self.bytes = Array(text.utf8)
-            self.index = 0
+            self.units = Substring(text).utf8
         }
     }
 }
 
 extension Sitemap.Datetime.Scanner {
 
-    var isAtEnd: Bool { index == bytes.count }
+    var isAtEnd: Bool { units.isEmpty }
 
     mutating func take(_ byte: UInt8) -> Bool {
-        guard index < bytes.count, bytes[index] == byte else { return false }
-        index += 1
+        guard units.first == byte else { return false }
+        units.removeFirst()
         return true
     }
 
-    func digit(at position: Int) -> Int? {
-        guard position < bytes.count else { return nil }
-        let byte = bytes[position]
-        guard byte >= UInt8(ascii: "0"), byte <= UInt8(ascii: "9") else { return nil }
+    var digit: Int? {
+        guard let byte = units.first, byte >= UInt8(ascii: "0"), byte <= UInt8(ascii: "9") else { return nil }
         return Int(byte - UInt8(ascii: "0"))
     }
 
     mutating func digits(_ count: Int) -> Int? {
-        guard index + count <= bytes.count else { return nil }
-        let slice = bytes[index..<(index + count)]
-        guard slice.allSatisfy({ $0 >= UInt8(ascii: "0") && $0 <= UInt8(ascii: "9") }) else { return nil }
-        index += count
-        return slice.reduce(0) { $0 * 10 + Int($1 - UInt8(ascii: "0")) }
+        var value = 0
+        for _ in 0..<count {
+            guard let digit else { return nil }
+            value = value * 10 + digit
+            units.removeFirst()
+        }
+        return value
     }
 
     mutating func fraction() -> Int? {
         var nanoseconds = 0
         var count = 0
-        while let digit = digit(at: index) {
+        while let digit {
             if count < 9 {
                 nanoseconds = nanoseconds * 10 + digit
             }
             count += 1
-            index += 1
+            units.removeFirst()
         }
         guard count > 0 else { return nil }
         for _ in min(count, 9)..<9 {
