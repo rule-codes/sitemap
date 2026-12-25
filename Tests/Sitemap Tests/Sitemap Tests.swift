@@ -61,6 +61,16 @@ extension `Sitemap Tests` {
     }
 
     @Suite
+    struct `Locations` {
+        @Test
+        func `a location is described by its URI text`() throws {
+            let location = try location("https://example.com/a?b=1")
+            #expect(location.description == "https://example.com/a?b=1")
+            #expect(location.description == location.uri.value)
+        }
+    }
+
+    @Suite
     struct `Limits` {
         @Test
         func `an empty set is refused`() {
