@@ -13,25 +13,23 @@ extension Sitemap.Reader {
         do throws(W3C.XML.Parse.Error) {
             document = try W3C.XML.Document(bytes)
         } catch {
+            if case .namespaceConstraint(.prefixDeclared, let name) = error.reason,
+                let prefix = W3C.XML.Name(name).prefix
+            {
+                throw .undeclared(prefix)
+            }
             throw .xml(error)
         }
         if let encoding = document.declaration?.encoding, encoding.lowercased() != "utf-8" {
             throw .encoding(encoding)
         }
         let scope = Sitemap.Scope().entering(document.root)
-        guard try namespace(of: document.root.name, in: scope) == Sitemap.namespace.uri,
+        guard scope.namespace(of: document.root.name) == Sitemap.namespace.uri,
             document.root.name.local == local
         else {
             throw .unexpected(document.root.name, in: nil)
         }
         return (document.root, scope)
-    }
-
-    static func namespace(of name: W3C.XML.Name, in scope: Sitemap.Scope) throws(Sitemap.Parse.Error) -> IETF.RFC.`3987`.IRI.Reference? {
-        if let prefix = name.prefix, scope.bindings[prefix] == nil {
-            throw .undeclared(prefix)
-        }
-        return scope.namespace(of: name)
     }
 
     static func children(of element: W3C.XML.Element, in scope: Sitemap.Scope) throws(Sitemap.Parse.Error) -> [Child] {
@@ -46,7 +44,7 @@ extension Sitemap.Reader {
 
             case .element(let child):
                 let inner = scope.entering(child)
-                guard let uri = try namespace(of: child.name, in: inner) else {
+                guard let uri = inner.namespace(of: child.name) else {
                     throw .unexpected(child.name, in: element.name)
                 }
                 children.append(Child(element: child, scope: inner, isSitemap: uri == Sitemap.namespace.uri))
