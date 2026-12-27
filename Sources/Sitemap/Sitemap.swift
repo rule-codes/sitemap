@@ -18,10 +18,10 @@ extension Sitemap {
     static func escapedLength(of text: String) -> Int {
         text.utf8.reduce(0) { length, byte in
             switch byte {
-            case UInt8(ascii: "&"): length + 5
-            case UInt8(ascii: "'"), UInt8(ascii: "\""): length + 6
-            case UInt8(ascii: "<"), UInt8(ascii: ">"): length + 4
-            default: length + 1
+            case UInt8(ascii: "&"): length &+ 5
+            case UInt8(ascii: "'"), UInt8(ascii: "\""): length &+ 6
+            case UInt8(ascii: "<"), UInt8(ascii: ">"): length &+ 4
+            default: length &+ 1
             }
         }
     }

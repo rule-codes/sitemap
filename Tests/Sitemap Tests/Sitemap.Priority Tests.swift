@@ -50,5 +50,82 @@ extension `Sitemap.Priority Tests` {
             #expect(try Sitemap.Priority("0.30") == Sitemap.Priority("0.3"))
             #expect(try Sitemap.Priority("1") > Sitemap.Priority("0.999"))
         }
+
+        @Test(arguments: ["-1", "1.000000000000000001", "10", "11", "100000000000000000000000000000", "-0.000000000000000001"])
+        func `values just or far outside 0 to 1 are refused`(_ text: String) {
+            #expect(throws: Sitemap.Priority.Error.range(text)) {
+                _ = try Sitemap.Priority(text)
+            }
+        }
+
+        @Test(arguments: ["+", "-", "+-1", "-+1", "1.5x", "/", ":"])
+        func `a sign or a stray character is no decimal`(_ text: String) {
+            #expect(throws: Sitemap.Priority.Error.decimal(text)) {
+                _ = try Sitemap.Priority(text)
+            }
+        }
+
+        @Test
+        func `a point needs digits on one side only`() throws {
+            #expect(try Sitemap.Priority("1.").description == "1.0")
+            #expect(try Sitemap.Priority(".5").description == "0.5")
+        }
+
+        @Test
+        func `the smallest and the largest fraction are written in full`() throws {
+            let smallest = "0." + String(repeating: "0", count: 17) + "1"
+            let largest = "0." + String(repeating: "9", count: 18)
+            #expect(try Sitemap.Priority(smallest).description == smallest)
+            #expect(try Sitemap.Priority(largest).description == largest)
+            #expect(try Sitemap.Priority(largest) < Sitemap.Priority("1"))
+            #expect(try Sitemap.Priority("0") < Sitemap.Priority(smallest))
+        }
+
+        @Test
+        func `zeros after the eighteenth digit are dropped and count for no digit`() throws {
+            let zeros = String(repeating: "0", count: 30)
+            #expect(try Sitemap.Priority("0.5" + zeros) == Sitemap.Priority("0.5"))
+            #expect(throws: Sitemap.Priority.Error.scale("0." + zeros + "1")) {
+                _ = try Sitemap.Priority("0." + zeros + "1")
+            }
+        }
+
+        @Test
+        func `a priority is not before itself`() throws {
+            let half = try Sitemap.Priority("0.5")
+            #expect(!(half < half))
+        }
+
+        @Test
+        func `the ends of the doubles from 0 to 1 are taken`() throws {
+            #expect(try Sitemap.Priority(0.0).description == "0.0")
+            #expect(try Sitemap.Priority(-0.0).description == "0.0")
+            #expect(try Sitemap.Priority(1.0).description == "1.0")
+            #expect(try Sitemap.Priority(1e-18).description == "0." + String(repeating: "0", count: 17) + "1")
+        }
+
+        @Test(arguments: [-1e-7, -1.5e-7, -0.5, 1.5, 1e16, 1.0.nextUp, -.leastNonzeroMagnitude, .greatestFiniteMagnitude])
+        func `a double outside 0 to 1 is refused`(_ value: Double) {
+            #expect(throws: Sitemap.Priority.Error.range(value.description)) {
+                _ = try Sitemap.Priority(value)
+            }
+        }
+
+        @Test
+        func `a double with no finite value is no decimal`() {
+            #expect(throws: Sitemap.Priority.Error.decimal("inf")) { _ = try Sitemap.Priority(Double.infinity) }
+            #expect(throws: Sitemap.Priority.Error.decimal("-inf")) { _ = try Sitemap.Priority(-Double.infinity) }
+            #expect(throws: Sitemap.Priority.Error.decimal("nan")) { _ = try Sitemap.Priority(Double.nan) }
+        }
+
+        @Test
+        func `a double too small for eighteen digits is refused with its decimal`() {
+            #expect(throws: Sitemap.Priority.Error.scale("0." + String(repeating: "0", count: 18) + "1")) {
+                _ = try Sitemap.Priority(1e-19)
+            }
+            #expect(throws: Sitemap.Priority.Error.scale("0." + String(repeating: "0", count: 323) + "5")) {
+                _ = try Sitemap.Priority(Double.leastNonzeroMagnitude)
+            }
+        }
     }
 }

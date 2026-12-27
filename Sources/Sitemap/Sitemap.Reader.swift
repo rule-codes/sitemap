@@ -61,10 +61,11 @@ extension Sitemap.Reader {
         if let child = element.children.first {
             throw .unexpected(child.name, in: element.name)
         }
-        let bytes = Array(element.textContent.utf8)
-        let start = bytes.firstIndex { !isWhitespace($0) } ?? bytes.endIndex
-        let end = bytes.lastIndex { !isWhitespace($0) }.map { $0 + 1 } ?? start
-        return String(decoding: bytes[start..<max(start, end)], as: UTF8.self)
+        var bytes = Array(element.textContent.utf8).drop(while: isWhitespace)
+        while let last = bytes.last, isWhitespace(last) {
+            bytes = bytes.dropLast()
+        }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     static func `extension`(_ element: W3C.XML.Element, in scope: Sitemap.Scope) throws(Sitemap.Parse.Error) -> Sitemap.Extension {

@@ -26,7 +26,7 @@ extension Sitemap.Builder {
     private static func joined(_ components: [[Element]]) -> [Element] {
         guard components.count != 1 else { return components[0] }
         var result: [Element] = []
-        result.reserveCapacity(components.reduce(0) { $0 + $1.count })
+        result.reserveCapacity(components.reduce(0) { $0 &+ $1.count })
         for component in components {
             result.append(contentsOf: component)
         }

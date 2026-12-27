@@ -99,6 +99,23 @@
                     ]).alternates
                 }
             }
+
+            @Test
+            func `text that is no language tag is refused with the reason of BCP 47`() {
+                #expect(throws: Sitemap.Alternate.Error.language(.emptyTag)) { try Sitemap.Alternate.Language("") }
+            }
+
+            @Test
+            func `a link without href is refused`() throws {
+                let link = try Sitemap.Extension(
+                    W3C.XML.Element(
+                        name: "xhtml:link",
+                        attributes: [W3C.XML.Attribute(name: "rel", value: "alternate"), W3C.XML.Attribute(name: "hreflang", value: "en")],
+                        namespaces: [Sitemap.Alternate.namespace]
+                    )
+                )
+                #expect(throws: Sitemap.Alternate.Error.missing("href")) { _ = try Sitemap.Alternate(link) }
+            }
         }
     }
 

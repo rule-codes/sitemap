@@ -3,32 +3,32 @@ import ISO_8601_1
 extension Sitemap.Datetime {
 
     public init(_ text: some StringProtocol) throws(Error) {
-        var scanner = Sitemap.Datetime.Scanner(text)
-        guard let year = scanner.digits(4) else { throw .form(String(text)) }
+        var scanner = Sitemap.Scanner(text)
+        guard let year = scanner.year() else { throw .form(String(text)) }
         guard scanner.take(UInt8(ascii: "-")) else {
             guard scanner.isAtEnd else { throw .form(String(text)) }
             self = .date(try Self.reduced(year: year))
             return
         }
-        guard let month = scanner.digits(2) else { throw .form(String(text)) }
+        guard let month = scanner.pair() else { throw .form(String(text)) }
         guard scanner.take(UInt8(ascii: "-")) else {
             guard scanner.isAtEnd else { throw .form(String(text)) }
             self = .date(try Self.reduced(year: year, month: month))
             return
         }
-        guard let day = scanner.digits(2) else { throw .form(String(text)) }
+        guard let day = scanner.pair() else { throw .form(String(text)) }
         guard scanner.take(UInt8(ascii: "T")) else {
             guard scanner.isAtEnd else { throw .form(String(text)) }
             self = .date(try Self.reduced(year: year, month: month, day: day))
             return
         }
-        guard let hour = scanner.digits(2), scanner.take(UInt8(ascii: ":")), let minute = scanner.digits(2) else {
+        guard let hour = scanner.pair(), scanner.take(UInt8(ascii: ":")), let minute = scanner.pair() else {
             throw .form(String(text))
         }
         var second = 0
         var nanoseconds = 0
         if scanner.take(UInt8(ascii: ":")) {
-            guard let value = scanner.digits(2) else { throw .form(String(text)) }
+            guard let value = scanner.pair() else { throw .form(String(text)) }
             second = value
             if scanner.take(UInt8(ascii: ".")) {
                 guard let fraction = scanner.fraction() else { throw .form(String(text)) }

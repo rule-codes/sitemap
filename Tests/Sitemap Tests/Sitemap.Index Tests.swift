@@ -94,5 +94,62 @@ extension `Sitemap.Index Tests` {
                 )
             }
         }
+
+        func parse(_ content: String) throws(Sitemap.Parse.Error) -> Sitemap.Index {
+            try Sitemap.Index(
+                parsing: Array(
+                    #"<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="urn:x">\#(content)</sitemapindex>"#.utf8
+                )
+            )
+        }
+
+        @Test
+        func `an extension of an entry is written after its fields and read back`() throws {
+            let note = try Sitemap.Extension(
+                W3C.XML.Element(name: "x:note", namespaces: [W3C.XML.Namespace(prefix: "x", uri: "urn:x")])
+            )
+            let index = try Sitemap.Index([
+                Sitemap.Index.Entry(try Sitemap.Location("https://example.com/s.xml"), extensions: [note])
+            ])
+            #expect(
+                String(decoding: index.bytes, as: UTF8.self) == """
+                    <?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="urn:x"><sitemap><loc>https://example.com/s.xml</loc><x:note/></sitemap></sitemapindex>
+                    """
+            )
+            #expect(try Sitemap.Index(parsing: index.bytes) == index)
+        }
+
+        @Test
+        func `an extension after the first entry and an element that is no entry are refused`() {
+            let entry = "<sitemap><loc>https://example.com/s.xml</loc></sitemap>"
+            #expect(throws: Sitemap.Parse.Error.unexpected(W3C.XML.Name("x:note"), in: W3C.XML.Name("sitemapindex"))) {
+                _ = try parse(entry + "<x:note/>")
+            }
+            #expect(throws: Sitemap.Parse.Error.unexpected(W3C.XML.Name("url"), in: W3C.XML.Name("sitemapindex"))) {
+                _ = try parse(entry + "<url/>")
+            }
+        }
+
+        @Test
+        func `a file without entries is refused`() {
+            #expect(throws: Sitemap.Parse.Error.limit(.entries(0))) { _ = try parse("") }
+        }
+
+        @Test
+        func `an entry with a malformed date is refused`() {
+            #expect(throws: Sitemap.Parse.Error.modified(.form("today"))) {
+                _ = try parse("<sitemap><loc>https://example.com/s.xml</loc><lastmod>today</lastmod></sitemap>")
+            }
+        }
+
+        @Test
+        func `an index whose file would exceed fifty megabytes is refused`() throws {
+            let entry = Sitemap.Index.Entry(try Sitemap.Location("https://example.com/" + String(repeating: "a", count: 2_000)))
+            let one = try Sitemap.Index([entry]).bytes.count
+            let two = try Sitemap.Index([entry, entry]).bytes.count
+            #expect(throws: Sitemap.Limit.Error.bytes(one + 25_999 * (two - one))) {
+                _ = try Sitemap.Index(Array(repeating: entry, count: 26_000))
+            }
+        }
     }
 }

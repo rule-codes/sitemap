@@ -234,5 +234,49 @@ extension `Sitemap Tests` {
                 _ = try parse("<loc>https://example.com/<b/></loc>")
             }
         }
+
+        @Test
+        func `an element that is no url and a set without urls are refused`() {
+            #expect(throws: Sitemap.Parse.Error.unexpected(W3C.XML.Name("sitemap"), in: W3C.XML.Name("urlset"))) {
+                _ = try Sitemap.URLSet(
+                    parsing: Array(#"<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap/></urlset>"#.utf8)
+                )
+            }
+            #expect(throws: Sitemap.Parse.Error.limit(.entries(0))) {
+                _ = try Sitemap.URLSet(parsing: Array(#"<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>"#.utf8))
+            }
+        }
+
+        @Test
+        func `text that is not XML is refused with the reason of the XML reader`() {
+            #expect {
+                _ = try Sitemap.URLSet(parsing: Array("<urlset>".utf8))
+            } throws: { error in
+                guard case Sitemap.Parse.Error.xml = error else { return false }
+                return true
+            }
+        }
+
+        @Test
+        func `a malformed priority or date is refused with its own reason`() {
+            #expect(throws: Sitemap.Parse.Error.priority(.range("2"))) {
+                _ = try parse("<loc>https://example.com/</loc><priority>2</priority>")
+            }
+            #expect(throws: Sitemap.Parse.Error.modified(.form("today"))) {
+                _ = try parse("<loc>https://example.com/</loc><lastmod>today</lastmod>")
+            }
+        }
+
+        @Test(arguments: Sitemap.Frequency.allCases)
+        func `each change frequency reads back from its name`(_ frequency: Sitemap.Frequency) throws {
+            let set = try parse("<loc>https://example.com/</loc><changefreq>\(frequency)</changefreq>")
+            #expect(set.urls.first?.frequency == frequency)
+        }
+
+        @Test(arguments: [" ", "\t", "\n", "&#13;"])
+        func `each kind of XML white space around a value is cut`(_ space: String) throws {
+            let set = try parse("<loc>\(space)https://example.com/\(space)</loc><changefreq>\(space)daily\(space)\(space)</changefreq>")
+            #expect(set.urls == [Sitemap.URL(try location("https://example.com/"), frequency: .daily)])
+        }
     }
 }

@@ -38,5 +38,18 @@
                 do throws(Sitemap.Location.Error) { Benchmark.consume(try Sitemap.Location(address)) } catch {}
             }
         }
+
+        @Test
+        func `Sitemap.Priority.description by hand`() throws {
+            let short = try Sitemap.Priority("0.8")
+            Self.record("Sitemap.Priority.description", expected: 0) { Benchmark.consume(short.description) }
+        }
+
+        @Test
+        func `Sitemap.Priority.<(_:_:) by hand`() throws {
+            let half = try Sitemap.Priority("0.5")
+            let whole = try Sitemap.Priority("1")
+            Self.record("Sitemap.Priority.<(_:_:)", expected: 0) { Benchmark.consume(half < whole) }
+        }
     }
 #endif
