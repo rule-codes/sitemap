@@ -142,13 +142,18 @@ extension `Sitemap.Index Tests` {
             }
         }
 
-        @Test
-        func `an index whose file would exceed fifty megabytes is refused`() throws {
-            let entry = Sitemap.Index.Entry(try Sitemap.Location("https://example.com/" + String(repeating: "a", count: 2_000)))
-            let one = try Sitemap.Index([entry]).bytes.count
-            let two = try Sitemap.Index([entry, entry]).bytes.count
-            #expect(throws: Sitemap.Limit.Error.bytes(one + 25_999 * (two - one))) {
-                _ = try Sitemap.Index(Array(repeating: entry, count: 26_000))
+        @Test(arguments: [0, 1])
+        func `an index of exactly fifty megabytes is written and one byte more is refused`(_ excess: Int) throws {
+            let entry = Sitemap.Index.Entry(try Sitemap.Location("https://example.com/s.xml"))
+            let padding = `Sitemap Tests`.padding
+            let rest = Sitemap.Limit.bytes - (try Sitemap.Index([entry], extensions: [padding(0)]).bytes.count)
+            let extensions = [try padding(rest + excess)]
+            if excess == 0 {
+                #expect(try Sitemap.Index([entry], extensions: extensions).bytes.count == Sitemap.Limit.bytes)
+            } else {
+                #expect(throws: Sitemap.Limit.Error.bytes(Sitemap.Limit.bytes + excess)) {
+                    _ = try Sitemap.Index([entry], extensions: extensions)
+                }
             }
         }
     }

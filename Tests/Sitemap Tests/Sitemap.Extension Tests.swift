@@ -176,5 +176,32 @@ extension `Sitemap.Extension Tests` {
                 )
             }
         }
+
+        @Test
+        func `a child without a prefix keeps the default namespace it was read in`() throws {
+            let set = try Sitemap.URLSet(
+                parsing: Array(
+                    #"<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="urn:x"><url><loc>https://example.com/</loc><x:note><part/></x:note></url></urlset>"#
+                        .utf8
+                )
+            )
+            #expect(
+                String(decoding: set.bytes, as: UTF8.self) == """
+                    <?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="urn:x"><url><loc>https://example.com/</loc><x:note xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><part/></x:note></url></urlset>
+                    """
+            )
+        }
+
+        @Test
+        func `a child without a prefix where no default namespace is declared is refused`() {
+            #expect(throws: Sitemap.Parse.Error.extension(.undeclared(nil))) {
+                _ = try Sitemap.URLSet(
+                    parsing: Array(
+                        #"<s:urlset xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="urn:x"><s:url><s:loc>https://example.com/</s:loc><x:note><part/></x:note></s:url></s:urlset>"#
+                            .utf8
+                    )
+                )
+            }
+        }
     }
 }

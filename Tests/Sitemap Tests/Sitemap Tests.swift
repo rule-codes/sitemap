@@ -13,6 +13,16 @@ extension `Sitemap Tests` {
         String(decoding: bytes, as: UTF8.self)
     }
 
+    static func padding(_ count: Int) throws(Sitemap.Extension.Error) -> Sitemap.Extension {
+        try Sitemap.Extension(
+            W3C.XML.Element(
+                name: "x:pad",
+                content: [.text("a" + String(repeating: "a", count: count))],
+                namespaces: [W3C.XML.Namespace(prefix: "x", uri: "urn:x")]
+            )
+        )
+    }
+
     @Suite
     struct `Writing` {
         @Test
@@ -97,6 +107,23 @@ extension `Sitemap Tests` {
             } throws: { error in
                 guard case Sitemap.Limit.Error.bytes(let count) = error else { return false }
                 return count > Sitemap.Limit.bytes
+            }
+        }
+
+        @Test
+        func `a set of exactly fifty megabytes is written`() throws {
+            let url = Sitemap.URL(try location("https://example.com/"))
+            let rest = Sitemap.Limit.bytes - (try Sitemap.URLSet([url], extensions: [padding(0)]).bytes.count)
+            #expect(try Sitemap.URLSet([url], extensions: [padding(rest)]).bytes.count == Sitemap.Limit.bytes)
+        }
+
+        @Test
+        func `input of exactly fifty megabytes is read`() {
+            #expect {
+                _ = try Sitemap.URLSet(parsing: [UInt8](repeating: 0x78, count: Sitemap.Limit.bytes))
+            } throws: { error in
+                guard case Sitemap.Parse.Error.xml = error else { return false }
+                return true
             }
         }
 
