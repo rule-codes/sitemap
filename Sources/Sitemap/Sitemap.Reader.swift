@@ -61,7 +61,7 @@ extension Sitemap.Reader {
         if let child = element.children.first {
             throw .unexpected(child.name, in: element.name)
         }
-        var bytes = Array(element.textContent.utf8).drop(while: isWhitespace)
+        var bytes = element.textContent.utf8.drop(while: isWhitespace)
         while let last = bytes.last, isWhitespace(last) {
             bytes = bytes.dropLast()
         }
