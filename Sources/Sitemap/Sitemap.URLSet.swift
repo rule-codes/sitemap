@@ -35,7 +35,7 @@ extension Sitemap.URLSet {
         for url in urls {
             content.append(url.element(&writer))
         }
-        let bytes = writer.document("urlset", content)
+        let bytes = try writer.document("urlset", content)
         guard bytes.count <= Sitemap.Limit.bytes else { throw .bytes(bytes.count) }
         return bytes
     }

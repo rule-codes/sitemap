@@ -46,6 +46,6 @@ extension Sitemap.URL {
         for item in extensions {
             children.append(writer.element(item))
         }
-        return W3C.XML.Element(name: W3C.XML.Name(local: "url"), content: children.map { .element($0) })
+        return W3C.XML.Element(name: "url", content: children.map { .element($0) })
     }
 }

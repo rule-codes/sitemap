@@ -99,6 +99,20 @@ extension `Sitemap Tests` {
         }
 
         @Test
+        func `a set with an extension that XML cannot write is refused`() throws {
+            let note = W3C.XML.Element(
+                name: "x:note",
+                content: [.text("\u{1}")],
+                namespaces: [W3C.XML.Namespace(prefix: "x", uri: "urn:x")]
+            )
+            let item = try Sitemap.Extension(note)
+            let url = Sitemap.URL(try location("https://example.com/"))
+            #expect(throws: Sitemap.Limit.Error.xml(.character("\u{1}"))) {
+                _ = try Sitemap.URLSet([url], extensions: [item])
+            }
+        }
+
+        @Test
         func `a set whose file would exceed fifty megabytes is refused`() throws {
             let long = try location("https://example.com/" + String(repeating: "a", count: 2_000))
             let urls = Array(repeating: Sitemap.URL(long), count: 26_000)

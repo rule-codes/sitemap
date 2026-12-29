@@ -9,8 +9,8 @@ extension `Sitemap.Extension Tests` {
 
     static func picture(_ address: String) -> W3C.XML.Element {
         W3C.XML.Element(
-            name: W3C.XML.Name(local: "image", prefix: "image"),
-            content: [.element(W3C.XML.Element(name: W3C.XML.Name(local: "loc", prefix: "image"), content: [.text(address)]))],
+            name: "image:image",
+            content: [.element(W3C.XML.Element(name: "image:loc", content: [.text(address)]))],
             namespaces: [image]
         )
     }
@@ -31,7 +31,7 @@ extension `Sitemap.Extension Tests` {
 
         @Test
         func `an element using an undeclared prefix is refused`() {
-            let element = W3C.XML.Element(name: W3C.XML.Name(local: "image", prefix: "image"))
+            let element = W3C.XML.Element(name: "image:image")
             #expect(throws: Sitemap.Extension.Error.undeclared("image")) {
                 _ = try Sitemap.Extension(element)
             }
@@ -93,7 +93,7 @@ extension `Sitemap.Extension Tests` {
         @Test
         func `a prefix bound differently at the root keeps its own declaration`() throws {
             let other = W3C.XML.Element(
-                name: W3C.XML.Name(local: "image", prefix: "image"),
+                name: "image:image",
                 namespaces: [W3C.XML.Namespace(prefix: "image", uri: "urn:example:other")]
             )
             let set = try Sitemap.URLSet([

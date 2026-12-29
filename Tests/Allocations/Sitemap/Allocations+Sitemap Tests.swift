@@ -63,7 +63,7 @@
         func `Sitemap.Extension.namespace by hand`() throws {
             let item = try Sitemap.Extension(
                 W3C.XML.Element(
-                    name: W3C.XML.Name(local: "a", prefix: "p"),
+                    name: "p:a",
                     namespaces: [W3C.XML.Namespace(prefix: "p", uri: "urn:example")]
                 )
             )

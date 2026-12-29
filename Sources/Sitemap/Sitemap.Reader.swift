@@ -13,10 +13,12 @@ extension Sitemap.Reader {
         do throws(W3C.XML.Parse.Error) {
             document = try W3C.XML.Document(bytes)
         } catch {
-            if case .namespaceConstraint(.prefixDeclared, let name) = error.reason,
-                let prefix = W3C.XML.Name(name).prefix
-            {
-                throw .undeclared(prefix)
+            if case .namespaceConstraint(.prefixDeclared, let name) = error.reason {
+                var prefix: String?
+                do throws(W3C.XML.Name.Error) {
+                    prefix = try W3C.XML.Name(name).prefix
+                } catch {}
+                if let prefix { throw .undeclared(prefix) }
             }
             throw .xml(error)
         }
@@ -123,7 +125,7 @@ extension Sitemap.Reader {
         var stage = -1
         for child in try children(of: element, in: scope) {
             guard child.isSitemap else {
-                guard stage >= 0 else { throw .missing(W3C.XML.Name(local: "loc"), in: element.name) }
+                guard stage >= 0 else { throw .missing("loc", in: element.name) }
                 stage = order.count
                 extensions.append(try self.extension(child.element, in: child.scope))
                 continue
@@ -131,7 +133,7 @@ extension Sitemap.Reader {
             guard let position = order.firstIndex(of: child.element.name.local), position > stage else {
                 throw .unexpected(child.element.name, in: element.name)
             }
-            guard stage >= 0 || position == 0 else { throw .missing(W3C.XML.Name(local: "loc"), in: element.name) }
+            guard stage >= 0 || position == 0 else { throw .missing("loc", in: element.name) }
             stage = position
             values[child.element.name.local] = try value(child.element)
         }
@@ -139,7 +141,7 @@ extension Sitemap.Reader {
     }
 
     static func location(_ text: String?, in parent: W3C.XML.Name) throws(Sitemap.Parse.Error) -> Sitemap.Location {
-        guard let text else { throw .missing(W3C.XML.Name(local: "loc"), in: parent) }
+        guard let text else { throw .missing("loc", in: parent) }
         do throws(Sitemap.Location.Error) {
             return try Sitemap.Location(text)
         } catch {

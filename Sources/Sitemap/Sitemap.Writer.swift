@@ -28,16 +28,20 @@ extension Sitemap.Writer {
         return element
     }
 
-    static func element(_ local: String, _ text: String) -> W3C.XML.Element {
-        W3C.XML.Element(name: W3C.XML.Name(local: local), content: [.text(text)])
+    static func element(_ name: W3C.XML.Name, _ text: String) -> W3C.XML.Element {
+        W3C.XML.Element(name: name, content: [.text(text)])
     }
 
-    func document(_ local: String, _ content: [W3C.XML.Element]) -> [UInt8] {
+    func document(_ name: W3C.XML.Name, _ content: [W3C.XML.Element]) throws(Sitemap.Limit.Error) -> [UInt8] {
         let root = W3C.XML.Element(
-            name: W3C.XML.Name(local: local),
+            name: name,
             content: content.map { .element($0) },
             namespaces: namespaces
         )
-        return W3C.XML.Document(declaration: Sitemap.declaration, root: root).encode(options: Sitemap.options)
+        do throws(W3C.XML.Encode.Error) {
+            return try W3C.XML.Document(declaration: Sitemap.declaration, root: root).encode(options: Sitemap.options)
+        } catch {
+            throw .xml(error)
+        }
     }
 }

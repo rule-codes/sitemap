@@ -32,6 +32,6 @@ extension Sitemap.Index.Entry {
         for item in extensions {
             children.append(writer.element(item))
         }
-        return W3C.XML.Element(name: W3C.XML.Name(local: "sitemap"), content: children.map { .element($0) })
+        return W3C.XML.Element(name: "sitemap", content: children.map { .element($0) })
     }
 }

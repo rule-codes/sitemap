@@ -1,3 +1,5 @@
+public import W3C_XML
+
 extension Sitemap.Limit {
 
     public enum Error: Swift::Error, Hashable {
@@ -5,5 +7,7 @@ extension Sitemap.Limit {
         case entries(Int)
 
         case bytes(Int)
+
+        case xml(W3C.XML.Encode.Error)
     }
 }

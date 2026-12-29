@@ -35,7 +35,7 @@ extension Sitemap.Index {
         for entry in entries {
             content.append(entry.element(&writer))
         }
-        let bytes = writer.document("sitemapindex", content)
+        let bytes = try writer.document("sitemapindex", content)
         guard bytes.count <= Sitemap.Limit.bytes else { throw .bytes(bytes.count) }
         return bytes
     }

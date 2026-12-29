@@ -8,7 +8,7 @@
         public init(_ alternate: Sitemap.Alternate) {
             self.init(
                 unchecked: W3C.XML.Element(
-                    name: W3C.XML.Name(local: "link", prefix: Sitemap.Alternate.namespace.prefix),
+                    name: "xhtml:link",
                     attributes: [
                         W3C.XML.Attribute(name: "rel", value: "alternate"),
                         W3C.XML.Attribute(name: "hreflang", value: alternate.language.description),
